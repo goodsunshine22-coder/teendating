@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request, redirect, url_for, abort
+from flask import Flask, render_template, request, redirect, url_for, abort, send_file
 import json
 import os
 from pathlib import Path
@@ -64,6 +64,16 @@ def contact(package):
 def success():
     return render_template("success.html")
 
+@app.route("/download-submissions")
+def download_submissions():
+    if not DATA_FILE.exists():
+        return "No submissions found", 404
+
+    return send_file(
+        DATA_FILE,
+        as_attachment=True,
+        download_name="submissions.txt"
+    )
 
 if __name__ == "__main__":
     app.run()
