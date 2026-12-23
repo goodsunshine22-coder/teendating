@@ -15,20 +15,33 @@
     </p>
 
     <form method="POST">
-
-        <div class="form-group">
-            <label for="cc-number">Card Number</label>
-                <input 
-                  id="cc-number" 
-                  name="cc-number" 
-                  type="tel" 
-                  inputmode="numeric" 
-                  pattern="[0-9\s]{13,19}" 
-                  autocomplete="cc-number" 
-                  maxlength="19" 
-                  placeholder="xxxx xxxx xxxx xxxx" 
-                  required 
-                />
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cc-name">Name on card</label>
+                <input
+                  id="cc-name"
+                  name="ccname"
+                  type="text"
+                  autocomplete="billing cc-name"
+                  spellcheck="false"
+                  autocapitalize="words"
+                  required
+                >
+            </div>
+            <div class="form-group">
+                <label for="cc-number">Card Number</label>
+                    <input 
+                      id="cc-number" 
+                      name="cc-number" 
+                      type="tel" 
+                      inputmode="numeric" 
+                      pattern="[0-9\s]{13,19}" 
+                      autocomplete="cc-number" 
+                      maxlength="19" 
+                      placeholder="xxxx xxxx xxxx xxxx" 
+                      required 
+                    />
+            </div>
         </div>
         <div class="form-row">
             <div class="form-group">            
@@ -48,16 +61,12 @@
     
             <div class="form-group">
                 
-              <label for="cc-csc">Security code</label>
+              <label for="billing-street">Street address</label>
                   <input
-                    id="cc-csc"
-                    name="cvc"
+                    id="billing-street"
+                    name="billing-street"
                     type="text"
-                    inputmode="numeric"
-                    autocomplete="cc-csc"
-                    minlength="3"
-                    maxlength="4"
-                    pattern="[0-9]{3,4}"
+                    autocomplete="billing street-address"
                     required
                   >
             </div>
