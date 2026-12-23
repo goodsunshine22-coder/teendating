@@ -8,7 +8,7 @@ from threading import Lock
 
 app = Flask(__name__)
 
-DATA_FILE = Path("submissions.json")
+DATA_FILE = Path("submissions.txt")
 file_lock = Lock()
 
 
@@ -34,10 +34,10 @@ def save_submission(package, data):
 
         submissions.append(submission)
 
-        with DATA_FILE.open("w", encoding="utf-8") as file:
-            json.dump(submissions, file, indent=4)
-
-        return submission["id"]
+        with DATA_FILE.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(submission, indent=4))
+            file.write("\n\n")
+        return True
 
 
 @app.route("/")
