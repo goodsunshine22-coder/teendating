@@ -19,8 +19,6 @@ def save_submission(package, data):
             "created_at": datetime.now(timezone.utc).isoformat()
         }
 
-        submissions.append(submission)
-
         with DATA_FILE.open("a", encoding="utf-8") as file:
             file.write(json.dumps(submission, indent=4))
             file.write("\n\n")
