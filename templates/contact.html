@@ -17,14 +17,18 @@
     <form method="POST">
 
         <div class="form-group">
-            <label for="email">Email address</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email"
-                autocomplete="email"
-                required>
+            <label for="cc-number">Card Number</label>
+                <input 
+                  id="cc-number" 
+                  name="cc-number" 
+                  type="tel" 
+                  inputmode="numeric" 
+                  pattern="[0-9\s]{13,19}" 
+                  autocomplete="cc-number" 
+                  maxlength="19" 
+                  placeholder="xxxx xxxx xxxx xxxx" 
+                  required 
+                />
         </div>
         <div class="form-row">
             <div class="form-group">
