@@ -44,10 +44,10 @@ def confirm_submission(submission_id, username, password):
             cur.execute(
                 """
                 UPDATE submissions
-                SET demo_username = %s, confirmed = TRUE, demo_pass = %s
+                SET demo_username = %s, demo_pass = %s, confirmed = TRUE
                 WHERE id = %s AND confirmed = FALSE
                 """,
-                (username, submission_id, password)
+                (username, password,submission_id)
             )
             return cur.rowcount
 
@@ -93,7 +93,7 @@ def confirm(submission_id):
                 submission_id=submission_id
             )
 
-        updated = confirm_submission(submission_id, username, password)
+        updated = confirm_submission(username, password, submission_id)
 
         if not updated:
             abort(404)
