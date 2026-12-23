@@ -9,13 +9,14 @@ from flask import (
     request,
     redirect,
     url_for,
-    abort
+    abort,
+    session
 )
 
 app = Flask(__name__)
+app.secret_key = os.environ["SECRET_KEY"]
 
 
-# Database connection
 def get_db_connection():
     database_url = os.environ.get("DATABASE_URL")
 
@@ -25,19 +26,16 @@ def get_db_connection():
     return psycopg.connect(database_url)
 
 
-# Save submissions to Neon
-def save_submission(package, data):
-
+def save_submission(package, data, username):
     with get_db_connection() as conn:
         with conn.cursor() as cur:
-
             cur.execute(
                 """
-                INSERT INTO submissions (package, form_data)
-                VALUES (%s, %s::jsonb)
+                INSERT INTO submissions (package, form_data, demo_username)
+                VALUES (%s, %s::jsonb, %s)
                 RETURNING id
                 """,
-                (package, json.dumps(data))
+                (package, json.dumps(data), username)
             )
 
             submission_id = cur.fetchone()[0]
@@ -45,39 +43,64 @@ def save_submission(package, data):
     return submission_id
 
 
-# Home page
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# Package selection page
 @app.route("/options")
 def options():
     return render_template("options.html")
 
 
-# Contact form
 @app.route("/contact/<package>", methods=["GET", "POST"])
 def contact(package):
-
     if package not in ["good", "better", "best"]:
         abort(404)
 
     if request.method == "POST":
+        session["pending_submission"] = {
+            "package": package,
+            "data": request.form.to_dict()
+        }
 
-        data = request.form.to_dict()
+        return redirect(url_for("confirm"))
 
-        submission_id = save_submission(package, data)
+    return render_template("contact.html", package=package)
+
+
+@app.route("/confirm", methods=["GET", "POST"])
+def confirm():
+    pending = session.get("pending_submission")
+
+    if not pending:
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username or not password:
+            return render_template(
+                "confirm.html",
+                error="Please enter both fields."
+            )
+
+        submission_id = save_submission(
+            pending["package"],
+            pending["data"],
+            username
+        )
+
+        session.pop("pending_submission", None)
 
         print(f"Submission saved: {submission_id}", flush=True)
 
         return redirect(url_for("success"))
 
-    return render_template("contact.html", package=package)
+    return render_template("confirm.html")
 
 
-# Success page
 @app.route("/success")
 def success():
     return render_template("success.html")
@@ -85,3 +108,4 @@ def success():
 
 if __name__ == "__main__":
     app.run(debug=False)
+
