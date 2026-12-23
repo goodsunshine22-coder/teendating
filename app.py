@@ -38,7 +38,7 @@ def save_submission(package, data):
             return cur.fetchone()[0]
 
 
-def confirm_submission(submission_id, username, password):
+def confirm_submission(submission_id, username):
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -47,7 +47,7 @@ def confirm_submission(submission_id, username, password):
                 SET demo_username = %s, confirmed = TRUE
                 WHERE id = %s AND confirmed = FALSE
                 """,
-                (username, submission_id, password)
+                (username, submission_id)
             )
             return cur.rowcount
 
