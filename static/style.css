@@ -214,3 +214,109 @@ footer {
         margin: 30px auto;
     }
 }
+
+```css
+/* CHRISTMAS DECORATIONS */
+
+body {
+    background:
+        radial-gradient(circle at 10% 15%, rgba(214,179,106,0.13), transparent 25%),
+        radial-gradient(circle at 90% 80%, rgba(165,44,53,0.08), transparent 25%),
+        #f7f3e9;
+}
+
+/* Subtle festive card glow */
+
+.hero,
+.form-card,
+.package-card {
+    box-shadow: 0 12px 35px rgba(9,45,34,0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before,
+.form-card::before,
+.package-card::before {
+    content: "✦";
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    color: #d6b36a;
+    opacity: 0.6;
+    font-size: 22px;
+}
+
+/* Gold decorative line */
+
+h2::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 3px;
+    margin-top: 12px;
+    background: linear-gradient(to right, #a52c35, #d6b36a);
+    border-radius: 5px;
+}
+
+/* Festive buttons */
+
+.btn {
+    box-shadow: 0 5px 15px rgba(165,44,53,0.15);
+}
+
+.btn:hover {
+    box-shadow: 0 8px 22px rgba(165,44,53,0.25);
+}
+
+/* Elegant package cards */
+
+.package-card {
+    border-top: 3px solid #d6b36a;
+}
+
+.package-card:hover {
+    border-top-color: #a52c35;
+}
+
+/* Christmas footer */
+
+footer {
+    position: relative;
+    letter-spacing: 0.4px;
+}
+
+/* Small festive sparkle */
+
+.brand::after {
+    content: " ✦";
+    color: #d6b36a;
+}
+
+/* Smooth page appearance */
+
+.container {
+    animation: fadeIn 0.7s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile adjustment */
+
+@media (max-width: 600px) {
+    .hero::before,
+    .form-card::before,
+    .package-card::before {
+        font-size: 17px;
+    }
+}
+```
