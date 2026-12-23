@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <span class="eyebrow">STEP 02</span>
+
+    <h1>Contact information</h1>
+
+    <p>
+        Selected package:
+        <strong>{{ package | capitalize }}</strong>
+    </p>
+
+    <form method="POST">
+
+        <div class="form-group">
+
+            <label for="email">Email address</label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email address"
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="phone">Phone number</label>
+
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   placeholder="Enter your phone number"
+                   required>
+
+        </div>
+
+        <p class="privacy">
+            Your contact details will be stored
+            when you submit this form.
+        </p>
+
+        <button type="submit" class="btn full">
+            Submit details
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('options') }}" class="back-link">
+        &larr; Change package
+    </a>
+
+</section>
+
+{% endblock %}
