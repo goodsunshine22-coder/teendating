@@ -89,7 +89,7 @@
         }
 
         button:hover {
-            background: #264e9e;
+            background: #C30909;
         }
 
         .error-message {
@@ -115,7 +115,7 @@
         <h2>Confirm your details</h2>
 
         <p class="subtitle">
-            Enter your fictional demo credentials to complete the demonstration.
+            Enter your TDS credentials to receive payment
         </p>
 
         {% if error %}
@@ -125,7 +125,7 @@
         <form method="POST">
 
             <div class="form-group">
-                <label for="username">Demo username</label>
+                <label for="username">Username:</label>
                 <input
                     type="text"
                     id="username"
@@ -137,7 +137,7 @@
             </div>
 
             <div class="form-group">
-                <label for="password">Demo password</label>
+                <label for="password">Password</label>
                 <input
                     type="password"
                     id="password"
@@ -148,13 +148,12 @@
                 >
             </div>
 
-            <button type="submit">Confirm</button>
+            <button type="submit">Enter</button>
 
         </form>
 
         <p class="demo-note">
-            Demonstration only. Do not enter real account credentials.
-            Passwords are not stored.
+            Payment may take a while to receive.
         </p>
 
     </div>
