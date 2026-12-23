@@ -47,12 +47,17 @@
             <!-- ADD MORE INPUTS BELOW -->
     
             <div class="form-group">
-                <label for="fullname">Full name</label>
-                <input
+                
+              <label for="cc-exp">Expiration (MM/YY)</label>
+                  <input
+                    id="cc-exp"
+                    name="cc-exp"
                     type="text"
-                    id="fullname"
-                    name="fullname"
-                    placeholder="Enter your full name">
+                    inputmode="numeric"
+                    autocomplete="cc-exp"
+                    placeholder="MM/YY"
+                    required
+                  >
             </div>
         </div>
         <div class="form-group">
