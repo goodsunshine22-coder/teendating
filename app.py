@@ -13,18 +13,6 @@ file_lock = Lock()
 
 
 def save_submission(package, data):
-
-    with file_lock:
-
-        submissions = []
-
-        if DATA_FILE.exists():
-            try:
-                with DATA_FILE.open("r", encoding="utf-8") as file:
-                    submissions = json.load(file)
-            except (json.JSONDecodeError, OSError):
-                raise RuntimeError("Could not read submissions file")
-
         submission = {
             "id": len(submissions) + 1,
             "package": package,
