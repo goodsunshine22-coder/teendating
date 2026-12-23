@@ -45,11 +45,11 @@ def contact(package):
 
         data = request.form.to_dict()
 
-        if not data.get("email", "").strip():
-            return "Email is required.", 400
+        #if not data.get("email", "").strip():
+          #  return "Email is required.", 400
 
-        if not data.get("phone", "").strip():
-            return "Phone number is required.", 400
+        # if not data.get("phone", "").strip():
+            # return "Phone number is required.", 400
 
         submission_id = save_submission(package, data)
 
