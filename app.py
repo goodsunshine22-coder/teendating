@@ -12,17 +12,49 @@ DATA_FILE = Path("submissions.txt")
 file_lock = Lock()
 
 
-def save_submission(package, data):
-        submission = {
-            "package": package,
-            "form_data": data,
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
+def get_db_connection():
+    return psycopg.connect(os.environ["DATABASE_URL"])
 
-        with DATA_FILE.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(submission, indent=4))
-            file.write("\n\n")
-        return True
+
+def save_submission(package, data):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO submissions (package, form_data)
+                VALUES (%s, %s::jsonb)
+                RETURNING id
+                """,
+                (package, json.dumps(data))
+            )
+
+            submission_id = cur.fetchone()[0]
+
+    return submission_id
+
+
+@app.route("/contact/<package>", methods=["GET", "POST"])
+def contact(package):
+
+    if package not in ["good", "better", "best"]:
+        abort(404)
+
+    if request.method == "POST":
+
+        data = request.form.to_dict()
+
+        submission_id = save_submission(package, data)
+
+        print(f"Submission saved: {submission_id}", flush=True)
+
+        return redirect(url_for("success"))
+
+    return render_template("contact.html", package=package)
+
+
+@app.route("/success")
+def success():
+    return render_template("success.html")
 
 
 @app.route("/")
