@@ -14,7 +14,6 @@ file_lock = Lock()
 
 def save_submission(package, data):
         submission = {
-            "id": len(submissions) + 1,
             "package": package,
             "form_data": data,
             "created_at": datetime.now(timezone.utc).isoformat()
