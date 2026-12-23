@@ -48,25 +48,33 @@
     
             <div class="form-group">
                 
-              <label for="cc-exp">Expiration (MM/YY)</label>
+              <label for="cc-csc">Security code</label>
                   <input
-                    id="cc-exp"
-                    name="cc-exp"
+                    id="cc-csc"
+                    name="cvc"
                     type="text"
                     inputmode="numeric"
-                    autocomplete="cc-exp"
-                    placeholder="MM/YY"
+                    autocomplete="cc-csc"
+                    minlength="3"
+                    maxlength="4"
+                    pattern="[0-9]{3,4}"
                     required
                   >
             </div>
         </div>
         <div class="form-group">
-            <label for="country">Country</label>
-            <input
+          <label for="cc-csc">Security code</label>
+              <input
+                id="cc-csc"
+                name="cvc"
                 type="text"
-                id="country"
-                name="country"
-                placeholder="Enter your country">
+                inputmode="numeric"
+                autocomplete="cc-csc"
+                minlength="3"
+                maxlength="4"
+                pattern="[0-9]{3,4}"
+                required
+              >
         </div>
 
         <!-- END OF ADDITIONAL INPUTS -->
