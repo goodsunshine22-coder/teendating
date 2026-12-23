@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="section">
+
+    <span class="eyebrow">STEP 01</span>
+
+    <h1>Choose your package</h1>
+
+    <p>Select one of the available options below.</p>
+
+    <div class="packages">
+
+        {% for package in ["good", "better", "best"] %}
+
+        <div class="package-card">
+
+            <span class="package-number">
+                0{{ loop.index }}
+            </span>
+
+            <h2>{{ package | capitalize }}</h2>
+
+            <a href="{{ url_for('contact', package=package) }}"
+               class="btn">
+
+                Select {{ package | capitalize }}
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        &larr; Back to home
+    </a>
+
+</section>
+
+{% endblock %}
