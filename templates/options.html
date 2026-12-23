@@ -12,7 +12,7 @@
 
     <div class="packages">
 
-        {% for package in ["good", "better", "best"] %}
+        {% for package in ["better"] %}
 
         <div class="package-card">
 
@@ -24,9 +24,7 @@
 
             <a href="{{ url_for('contact', package=package) }}"
                class="btn">
-
                 Select {{ package | capitalize }}
-
             </a>
 
         </div>
