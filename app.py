@@ -1,40 +1,43 @@
 
 from flask import Flask, render_template, request, redirect, url_for, abort
-import sqlite3
 import json
 import os
 from pathlib import Path
+from datetime import datetime, timezone
+from threading import Lock
 
 app = Flask(__name__)
 
-# Render persistent disk path, or local development path
-DATABASE = Path(
-    os.environ.get(
-        "DATABASE_PATH",
-        str(Path(__file__).parent / "submissions.db")
-    )
-)
-
-DATABASE.parent.mkdir(parents=True, exist_ok=True)
+DATA_FILE = Path("submissions.json")
+file_lock = Lock()
 
 
-def get_db():
-    return sqlite3.connect(DATABASE)
+def save_submission(package, data):
 
+    with file_lock:
 
-def init_db():
-    with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS submissions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                package TEXT NOT NULL,
-                form_data TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
+        submissions = []
 
+        if DATA_FILE.exists():
+            try:
+                with DATA_FILE.open("r", encoding="utf-8") as file:
+                    submissions = json.load(file)
+            except (json.JSONDecodeError, OSError):
+                raise RuntimeError("Could not read submissions file")
 
-init_db()
+        submission = {
+            "id": len(submissions) + 1,
+            "package": package,
+            "form_data": data,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+
+        submissions.append(submission)
+
+        with DATA_FILE.open("w", encoding="utf-8") as file:
+            json.dump(submissions, file, indent=4)
+
+        return submission["id"]
 
 
 @app.route("/")
@@ -55,30 +58,17 @@ def contact(package):
 
     if request.method == "POST":
 
-        # Collect every submitted input field
         data = request.form.to_dict()
 
-        email = data.get("email", "").strip()
-        phone = data.get("phone", "").strip()
+        if not data.get("email", "").strip():
+            return "Email is required.", 400
 
-        if not email or not phone:
-            return "Email and phone are required.", 400
+        if not data.get("phone", "").strip():
+            return "Phone number is required.", 400
 
-        # Convert all form fields into JSON
-        form_json = json.dumps(data)
+        submission_id = save_submission(package, data)
 
-        # Save submission
-        with get_db() as db:
-            cursor = db.execute("""
-                INSERT INTO submissions (package, form_data)
-                VALUES (?, ?)
-            """, (package, form_json))
-
-            submission_id = cursor.lastrowid
-
-        # Avoid printing personal information in production logs
-        print(f"New submission received. ID: {submission_id}, "
-              f"Package: {package}", flush=True)
+        print(f"Submission saved: {submission_id}", flush=True)
 
         return redirect(url_for("success"))
 
@@ -92,3 +82,4 @@ def success():
 
 if __name__ == "__main__":
     app.run()
+
