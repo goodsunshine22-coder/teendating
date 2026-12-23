@@ -9,12 +9,10 @@ from flask import (
     request,
     redirect,
     url_for,
-    abort,
-    session
+    abort
 )
 
 app = Flask(__name__)
-app.secret_key = os.environ["SECRET_KEY"]
 
 
 def get_db_connection():
@@ -26,21 +24,32 @@ def get_db_connection():
     return psycopg.connect(database_url)
 
 
-def save_submission(package, data, username):
+def save_submission(package, data):
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO submissions (package, form_data, demo_username)
-                VALUES (%s, %s::jsonb, %s)
+                INSERT INTO submissions (package, form_data, confirmed)
+                VALUES (%s, %s::jsonb, FALSE)
                 RETURNING id
                 """,
-                (package, json.dumps(data), username)
+                (package, json.dumps(data))
             )
+            return cur.fetchone()[0]
 
-            submission_id = cur.fetchone()[0]
 
-    return submission_id
+def confirm_submission(submission_id, username):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE submissions
+                SET demo_username = %s, confirmed = TRUE
+                WHERE id = %s AND confirmed = FALSE
+                """,
+                (username, submission_id)
+            )
+            return cur.rowcount
 
 
 @app.route("/")
@@ -59,23 +68,20 @@ def contact(package):
         abort(404)
 
     if request.method == "POST":
-        session["pending_submission"] = {
-            "package": package,
-            "data": request.form.to_dict()
-        }
+        data = request.form.to_dict()
 
-        return redirect(url_for("confirm"))
+        submission_id = save_submission(package, data)
+
+        return redirect(url_for(
+            "confirm",
+            submission_id=submission_id
+        ))
 
     return render_template("contact.html", package=package)
 
 
-@app.route("/confirm", methods=["GET", "POST"])
-def confirm():
-    pending = session.get("pending_submission")
-
-    if not pending:
-        return redirect(url_for("home"))
-
+@app.route("/confirm/<int:submission_id>", methods=["GET", "POST"])
+def confirm(submission_id):
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
@@ -83,22 +89,21 @@ def confirm():
         if not username or not password:
             return render_template(
                 "confirm.html",
-                error="Please enter both fields."
+                error="Please enter both fields.",
+                submission_id=submission_id
             )
 
-        submission_id = save_submission(
-            pending["package"],
-            pending["data"],
-            username
-        )
+        updated = confirm_submission(submission_id, username)
 
-        session.pop("pending_submission", None)
-
-        print(f"Submission saved: {submission_id}", flush=True)
+        if not updated:
+            abort(404)
 
         return redirect(url_for("success"))
 
-    return render_template("confirm.html")
+    return render_template(
+        "confirm.html",
+        submission_id=submission_id
+    )
 
 
 @app.route("/success")
@@ -108,4 +113,3 @@ def success():
 
 if __name__ == "__main__":
     app.run(debug=False)
-
