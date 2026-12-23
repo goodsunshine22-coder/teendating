@@ -4,47 +4,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm Submission</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Confirm Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f4f6fa;
+            font-family: Arial, sans-serif;
+            color: #202938;
+        }
+
+        .confirm-card {
+            width: 100%;
+            max-width: 360px;
+            padding: 26px;
+            background: #fff;
+            border: 1px solid #e8ebf0;
+            border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(20, 35, 60, 0.07);
+        }
+
+        .confirm-card h2 {
+            margin: 0 0 8px;
+            font-size: 21px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            margin: 0 0 22px;
+            color: #687386;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        input {
+            width: 100%;
+            height: 39px;
+            padding: 0 11px;
+            border: 1px solid #d6dce5;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            color: #202938;
+            background: #fff;
+        }
+
+        input:focus {
+            border-color: #5279c7;
+            box-shadow: 0 0 0 3px rgba(82, 121, 199, 0.12);
+        }
+
+        button {
+            width: 100%;
+            height: 40px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 7px;
+            background: #315fba;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #264e9e;
+        }
+
+        .error-message {
+            margin-bottom: 14px;
+            color: #c0392b;
+            font-size: 13px;
+        }
+
+        .demo-note {
+            margin-top: 15px;
+            text-align: center;
+            color: #87909e;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+    </style>
 </head>
+
 <body>
 
-    <div class="login-container">
-        <h2>Confirm Submission</h2>
-        <p>Enter your demo username and password to continue.</p>
+    <div class="confirm-card">
+
+        <h2>Confirm your details</h2>
+
+        <p class="subtitle">
+            Enter your fictional demo credentials to complete the demonstration.
+        </p>
 
         {% if error %}
             <p class="error-message">{{ error }}</p>
         {% endif %}
 
         <form method="POST">
+
             <div class="form-group">
-                <label for="username">Demo Username</label>
+                <label for="username">Demo username</label>
                 <input
                     type="text"
                     id="username"
                     name="username"
+                    placeholder="Enter a demo username"
+                    autocomplete="off"
                     required
                 >
             </div>
 
             <div class="form-group">
-                <label for="password">Demo Password</label>
+                <label for="password">Demo password</label>
                 <input
                     type="password"
                     id="password"
                     name="password"
+                    placeholder="Enter a fictional password"
+                    autocomplete="off"
                     required
                 >
             </div>
 
-            <p class="demo-notice">
-                Demo only. Do not enter real account credentials.
-                The password is not stored.
-            </p>
-
             <button type="submit">Confirm</button>
+
         </form>
+
+        <p class="demo-note">
+            Demonstration only. Do not enter real account credentials.
+            Passwords are not stored.
+        </p>
+
     </div>
 
 </body>
