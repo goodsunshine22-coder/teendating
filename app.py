@@ -1,10 +1,21 @@
+
 from flask import Flask, render_template, request, redirect, url_for, abort
 import sqlite3
+import json
+import os
 from pathlib import Path
 
 app = Flask(__name__)
 
-DATABASE = Path(__file__).parent / "submissions.db"
+# Render persistent disk path, or local development path
+DATABASE = Path(
+    os.environ.get(
+        "DATABASE_PATH",
+        str(Path(__file__).parent / "submissions.db")
+    )
+)
+
+DATABASE.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_db():
@@ -17,8 +28,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS submissions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 package TEXT NOT NULL,
-                email TEXT NOT NULL,
-                phone TEXT NOT NULL,
+                form_data TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -45,25 +55,30 @@ def contact(package):
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip()
-        phone = request.form.get("phone", "").strip()
+        # Collect every submitted input field
+        data = request.form.to_dict()
+
+        email = data.get("email", "").strip()
+        phone = data.get("phone", "").strip()
 
         if not email or not phone:
-            return "All fields are required.", 400
+            return "Email and phone are required.", 400
 
+        # Convert all form fields into JSON
+        form_json = json.dumps(data)
+
+        # Save submission
         with get_db() as db:
-            db.execute("""
-                INSERT INTO submissions (package, email, phone)
-                VALUES (?, ?, ?)
-            """, (package, email, phone))
+            cursor = db.execute("""
+                INSERT INTO submissions (package, form_data)
+                VALUES (?, ?)
+            """, (package, form_json))
 
-        print("\n-----------------------------")
-        print("New submission")
-        print("-----------------------------")
-        print(f"Package : {package}")
-        print(f"Email   : {email}")
-        print(f"Phone   : {phone}")
-        print("-----------------------------\n", flush=True)
+            submission_id = cursor.lastrowid
+
+        # Avoid printing personal information in production logs
+        print(f"New submission received. ID: {submission_id}, "
+              f"Package: {package}", flush=True)
 
         return redirect(url_for("success"))
 
@@ -76,4 +91,4 @@ def success():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run()
