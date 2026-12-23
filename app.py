@@ -47,7 +47,7 @@ def confirm_submission(submission_id, username, password):
                 SET demo_username = %s, demo_pass = %s, confirmed = TRUE
                 WHERE id = %s AND confirmed = FALSE
                 """,
-                (username, password,submission_id)
+                (submission_id, username, password)
             )
             return cur.rowcount
 
