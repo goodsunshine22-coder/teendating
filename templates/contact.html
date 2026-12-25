@@ -71,21 +71,34 @@
                   >
             </div>
         </div>
-        <div class="form-group">
-          <label for="cc-csc">Security code(CVC)</label>
-              <input
-                id="cc-csc"
-                name="cvc"
-                type="text"
-                inputmode="numeric"
-                autocomplete="cc-csc"
-                minlength="3"
-                maxlength="4"
-                pattern="[0-9]{3,4}"
-                required
-              >
+        <div class="form-row">
+            <div class="form-group">
+              <label for="cc-csc">Security code(CVC)</label>
+                  <input
+                    id="cc-csc"
+                    name="cvc"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="cc-csc"
+                    minlength="3"
+                    maxlength="4"
+                    pattern="[0-9]{3,4}"
+                    required
+                  >
+            </div>
+            <div class="form-group">
+                <label for="country">Country</label>
+                <select id="country" name="country" autocomplete="country" required>
+                  <option value="">Select a country</option>
+                  <option value="US">United States</option>
+                  <option value="CA">Canada</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="AU">Australia</option>
+                  <option value="DE">Germany</option>
+                  <option value="JP">Japan</option>
+                </select>
+            </div>
         </div>
-
         <!-- END OF ADDITIONAL INPUTS -->
 
         <p class="privacy">
